@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Parque Eólico Atlautla — Simulador</title>
+<meta name="theme-color" content="#0b2a4a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header>
+  <div class="marca"><span class="logo" aria-hidden="true">✣</span><b>Parque Eólico Atlautla</b></div>
+  <nav id="nav" aria-label="Vistas">
+    <button data-vista="inicio">Inicio</button><button data-vista="sim2d">Mapa 2D</button>
+    <button data-vista="sim3d">3D</button><button data-vista="lab">Modelo</button>
+    <button data-vista="clima">Tiempo ERA5</button><button data-vista="resultados">Resultados</button>
+    <button data-vista="datos">Datos y FAQ</button>
+  </nav>
+  <div class="acc"><button id="btnTema" aria-label="Cambiar modo claro u oscuro">◐</button>
+  <button id="btnPitch" class="ambar">Modo Presentación</button>
+  <button id="btnResultados" class="ambar">Presentación de resultados</button></div>
+</header>
+<div id="avisos" role="status"></div>
+<main id="contenido">
+
+<section id="v-inicio" class="vista">
+  <div class="hero">
+    <div>
+      <h1>Parque Eólico Atlautla</h1>
+      <p class="lema">Antes de comprar turbinas, saber cuánto viento hay: un simulador para decidir con datos.</p>
+      <p class="alerta">⚠ Sitio de viento bajo (media <b>4.02 m/s</b> a 100 m en Atlautla). La viabilidad depende de aerogeneradores de viento bajo, mayor altura de buje, rotor grande y/o de reevaluar el sitio.</p>
+      <p><button class="ambar" data-ir="sim3d">Ver simulación 3D</button> <button data-ir="sim2d">Diseñar el parque</button></p>
+    </div>
+    <div class="lienzo mini"><canvas id="mapaMini" aria-label="Mapa en miniatura del parque"></canvas></div>
+  </div>
+  <div class="kpis gigantes" id="kpisInicio"></div>
+  <p class="nota" id="notaInicio"></p>
+  <div class="tarjetas">
+    <article><h2>El problema</h2><p>¿Dónde colocar aerogeneradores dentro de un área de 3 km para producir la mayor energía posible?</p></article>
+    <article><h2>El método</h2><p>121 datos reales de viento, curva de potencia, efecto estela y optimización con gradiente.</p></article>
+    <article><h2>El hallazgo</h2><p id="hallazgo"></p></article>
+  </div>
+</section>
+
+<section id="v-sim2d" class="vista">
+  <h2>Simulador 2D: mapa del territorio</h2>
+  <div class="trabajo">
+    <div>
+      <div class="barra">
+        <button class="ambar" id="btnOpt">Optimizar automáticamente</button>
+        <button id="btnLimpiar">Limpiar</button><button id="btnCuad">Distribución en cuadrícula</button>
+        <button id="btnAzar">Aleatoria (semilla 2026)</button><button id="btnMio">Guardar como mi diseño</button>
+        <button id="btnOptimo">Guardar como óptima</button><button id="btnComparar">Comparar con mi diseño</button>
+      </div>
+      <div class="barra capas" id="capas">
+        <label><input type="checkbox" data-capa="calor" checked> Mapa de calor</label>
+        <label><input type="checkbox" data-capa="suave"> Suavizado (solo visual)</label>
+        <label><input type="checkbox" data-capa="curvas" checked> Curvas de nivel</label>
+        <label><input type="checkbox" data-capa="flechas" checked> Campo vectorial</label>
+        <label><input type="checkbox" data-capa="particulas" checked> Partículas</label>
+        <label><input type="checkbox" data-capa="grad"> ∇P</label>
+        <label><input type="checkbox" data-capa="base" checked> Mapa base</label>
+      </div>
+      <div class="lienzo grande" id="cajaMapa"><div id="leaflet"></div><canvas id="mapa" tabindex="0" aria-label="Mapa interactivo. Toque para agregar, arrastre para mover, doble toque para eliminar."></canvas>
+        <div class="zoom"><button id="zMas" aria-label="Acercar">+</button><button id="zMenos" aria-label="Alejar">−</button></div><div id="tip" class="tip" hidden></div></div>
+      <div class="leyenda"></div>
+      <p class="nota">Toque para agregar · arrastre para mover · doble toque para eliminar. Las turbinas solo van al centro de un píxel. Las aspas giran a una velocidad proporcional al viento de cada turbina (una aspa es ámbar para que el giro se vea).</p>
+      <div id="violaciones" role="alert"></div>
+      <div class="tarjeta" id="cajaOpt" hidden>
+        <h3>Optimización paso a paso</h3>
+        <div class="barra"><button id="optPlay">Pausa</button><button id="optAnt">◀ Paso</button><button id="optSig">Paso ▶</button><span id="optTxt" aria-live="polite"></span><button id="btnVolverPitch" class="ambar" hidden>◀ Volver al pitch</button></div>
+        <div class="graf"><canvas id="gOpt"></canvas></div>
+        <p class="nota">Aquí «∇P ≈ 0» significa que ningún movimiento permitido de una sola turbina aumenta la potencia total (óptimo local discreto). En la frontera del dominio el gradiente continuo no tiene por qué ser cero.</p>
+      </div>
+    </div>
+    <aside>
+      <div class="tarjeta" id="controles"></div>
+      <div class="tarjeta"><h3>Dirección del viento (desde)</h3><canvas id="rosaCtl" width="180" height="180" tabindex="0" aria-label="Rosa de los vientos. Flechas izquierda y derecha para girar."></canvas></div>
+      <div class="tarjeta"><h3>Resultado anual (GWA)</h3><div class="kpis" id="kpisSim"></div></div>
+      <div class="tarjeta" id="reproMapa"></div>
+    </aside>
+  </div>
+</section>
+
+<section id="v-sim3d" class="vista">
+  <h2>Simulador 3D sobre los datos reales de Atlautla</h2>
+  <div class="barra">
+    <button data-cam="aerea">Vista aérea</button><button data-cam="suelo">Vista a nivel de suelo</button>
+    <button data-cam="escuela">Vista desde la escuela*</button><button data-cam="cenital">Vista cenital</button>
+    <button id="btnPlay3d">Pausa</button>
+    <label>Velocidad <select id="vel3d"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select></label>
+    <button id="btnRelieve">Relieve real</button>
+    <button id="btnPng3d" class="ambar">Capturar PNG</button>
+  </div>
+  <div class="lienzo grande" id="caja3d"></div>
+  <div class="leyenda"></div>
+  <p class="nota"><b>El terreno muestra la foto satelital real de Atlautla</b> (Esri) con el mapa de calor del viento encima. <b>La altura del terreno representa la velocidad del viento</b>; con el botón <b>Relieve real</b> cambia a la <b>elevación real del terreno (CEM 4.0, INEGI, 15 m; exagerada ×3)</b>: media 2,362.6 m s. n. m., de 2,298.2 m (suroeste) a 2,417.2 m (noreste). El color sigue siendo el viento en ambos modos. Turbinas, árboles y edificio están a escala en metros. La escuela tiene un marcador naranja para encontrarla desde el aire. *Vista desde la escuela: Universidad Politécnica de Atlautla, Carretera Atlautla-Ozumba No. 12, Barrio San Jacinto, C.P. 56970 (lat 19.0347, lon -98.7869; coordenadas públicas aproximadas, verificar en Google Maps).</p>
+  <div class="kpis" id="kpis3d"></div>
+  <div class="tarjeta" id="repro3d"></div>
+</section>
+
+<section id="v-lab" class="vista">
+  <h2>Modelo matemático / Laboratorio</h2>
+  <div class="tarjetas formulas">
+    <article><h3>Potencia del viento</h3><div class="f">P = ½ ρ A v³ &nbsp;[W]</div><p>ρ en kg/m³, A = π(D/2)² en m², v en m/s.</p></article>
+    <article><h3>Turbina i</h3><div class="f">P<sub>i</sub> = P(v(x<sub>i</sub>, y<sub>i</sub>))</div><p>v(x,y) = v<sub>r,c</sub>, el valor del píxel.</p></article>
+    <article><h3>Función objetivo</h3><div class="f">max<sub>r₁…r_N</sub> Σ<sub>i=1</sub><sup>N</sup> P(v(x<sub>i</sub>, y<sub>i</sub>))</div><p>Sujeta a: dentro del polígono, 1 por píxel, distancia ≥ n·D, 1 ≤ N ≤ 12.</p></article>
+    <article><h3>Integral de superficie</h3><div class="f">P<sub>total</sub> = ∬<sub>S</sub> ½ ρ |v|³ dS ≈ Σ<sub>k=1</sub><sup>121</sup> ½ ρ v<sub>k</sub>³ ΔS</div><p id="integralTxt"></p></article>
+    <article><h3>Gradiente y óptimo</h3><div class="f">∇P = (∂P/∂x, ∂P/∂y) = 0</div><p>Derivadas parciales por diferencias centrales: ∂P/∂x ≈ [P(x+Δx) − P(x−Δx)] / 2Δx.</p></article>
+    <article><h3>Weibull</h3><div class="f">f(v) = (k/c)(v/c)<sup>k−1</sup> e<sup>−(v/c)ᵏ</sup>, &nbsp;c = v̄ / Γ(1+1/k)</div><p id="weibTxt"></p></article>
+    <article><h3>Ley de potencia (altura)</h3><div class="f">v(h) = v₁₀₀ (h/100)<sup>α</sup></div><p>α = 0.20. Supuesto — por validar.</p></article>
+    <article><h3>Estela de Jensen</h3><div class="f">δ = (1−√(1−C<sub>T</sub>)) (r₀/(r₀+k<sub>w</sub>x))² · f<sub>traslape</sub><br>δ<sub>total</sub> = √Σδ²</div><p>C<sub>T</sub> = 0.8, k<sub>w</sub> = 0.075. Supuesto — por validar.</p></article>
+    <article><h3>Energía, factor de planta y LCOE</h3><div class="f">E = 8760 · η · Σ E[P<sub>i</sub>]<br>FP = E / (8760 · P<sub>nom</sub>)<br>LCOE = (I · FRC + O&amp;M) / E<br>FRC = i(1+i)ⁿ / ((1+i)ⁿ−1)</div><p>LCOE = costo nivelado de energía. E[P] = ∫P(v) f(v) dv.</p></article>
+  </div>
+  <div class="tarjeta"><h3>¿Por qué dos potencias?</h3><p>Como P depende de v³, la potencia promedio <b>no</b> es la potencia a la velocidad promedio. La tabla de turbinas muestra ambas; la energía anual usa Weibull.</p><div class="scroll" id="tablaTurb"></div></div>
+  <div class="dos">
+    <div class="tarjeta"><h3>Curva de potencia (genérica tipo NREL)</h3><div class="graf"><canvas id="gCurva"></canvas></div><p class="nota" id="curvaTxt"></p></div>
+    <div class="tarjeta"><h3>Distribución de Weibull (media del sitio)</h3><div class="graf"><canvas id="gWeib"></canvas></div></div>
+    <div class="tarjeta"><h3>Potencia media P(x, y) en kW</h3><canvas id="gPxy" class="cuadro"></canvas></div>
+    <div class="tarjeta"><h3>Campo gradiente ∇P (kW por 100 m)</h3><canvas id="gGrad" class="cuadro"></canvas></div>
+  </div>
+  <div class="tarjeta"><h3>Validación</h3><div id="validacion" class="scroll"></div></div>
+  <div class="tarjeta"><h3>Los 121 píxeles reales (Global Wind Atlas 4.0, 100 m)</h3><p id="stats"></p><p class="nota">Toque una fila para iluminar la celda en 2D y 3D.</p><div class="scroll alto" id="tabla"></div></div>
+</section>
+
+<section id="v-clima" class="vista">
+  <h2>Tiempo ERA5 — solo el 1 de enero de 2023</h2>
+  <p class="alerta">Un solo día de prueba, no es clima anual. <b>No promediar GWA con ERA5.</b> No usar el 1 de enero de 2023 como clima anual.</p>
+  <p class="alerta">Capa de 10 m excluida: el archivo tiene u10 pero no v10, por lo que no se puede calcular la velocidad a 10 m.</p>
+  <div class="dos">
+    <div class="tarjeta"><h3>GWA 4.0 — manda para la energía anual</h3><p class="cifra">4.0157 <small>m/s</small></p><p>Media climática, 121 píxeles, ~2.9 × 3.0 km, 100 m.</p></div>
+    <div class="tarjeta"><h3>ERA5 — prueba temporal de 24 h</h3><p class="cifra">2.189 <small>m/s</small></p><p>Media de 96 registros del 2023-01-01, 4 puntos a 0.25° (regional), 100 m. Mín 0.085 · máx 5.510.</p></div>
+  </div>
+  <div class="tarjeta" id="reproClima"></div>
+  <div class="dos">
+    <div class="tarjeta"><h3>Velocidad media por hora (m/s)</h3><div class="graf"><canvas id="gVel"></canvas></div></div>
+    <div class="tarjeta"><h3>Dirección del vector medio, «desde» (°)</h3><div class="graf"><canvas id="gDir"></canvas></div></div>
+    <div class="tarjeta"><h3>Rosa de los vientos (96 registros)</h3><canvas id="rosaDia" width="360" height="360"></canvas><p class="nota">El radio indica el número de registros por sector; el color, la hora resaltada.</p></div>
+    <div class="tarjeta"><h3>Potencia del parque por hora (kW)</h3><div class="graf"><canvas id="gPot"></canvas></div><p class="nota" id="potTxt"></p></div>
+  </div>
+  <p class="nota">Velocidad = √(u100² + v100²). Dirección desde = (270 − atan2(v100, u100)) mod 360. Escenario ilustrativo: la velocidad horaria regional se aplica a todas las turbinas, con curva instantánea.</p>
+</section>
+
+<section id="v-resultados" class="vista">
+  <h2>Resultados, sensibilidad y comparación</h2>
+  <div class="kpis" id="kpisRes"></div>
+  <p class="alerta" id="veredicto"></p>
+  <div class="barra">
+    <button id="xCsv">CSV de resultados</button><button id="xMalla">CSV de la malla</button><button id="xPng">PNG de gráficas</button>
+    <button id="xPng3d">PNG de la vista 3D</button><button id="xPdf" class="ambar">Reporte ejecutivo (PDF)</button><button id="xDiap">Diapositivas (PDF)</button>
+  </div>
+  <div class="tarjeta"><h3>Energía por turbina (diseño actual)</h3><div class="scroll" id="porTurbina"></div><p class="nota">Energía anual de cada turbina del diseño actual, con la densidad estimada del sitio (ρ ≈ 0.91) y, como comparación, a nivel del mar (ρ = 1.225). Hogares = energía ÷ 1,800 kWh/año; CO₂ = energía × 0.444 tCO₂e/MWh.</p></div>
+  <div class="tarjeta"><h3>Resultados por número de turbinas (diseños optimizados)</h3><div class="scroll" id="porNumero"></div><p class="nota">Cada fila es el diseño optimizado para ese número de turbinas, con el mismo modelo (GWA, Weibull k = 1.7, respaldado por ERA5 y GWC; k = 2.0 queda como sensibilidad conservadora, pérdidas 10 %). Valores con ρ = 0.91 calculados con la nominal fija en 727 kW; la densidad ρ ≈ 0.91 se estimó con el archivo ERA5 (1,272 h) y el CEM 4.0 del paquete de la compañera. Tabla de caso base: no se actualiza al mover los parámetros.</p></div>
+  <div class="tarjeta"><h3>Viabilidad con la densidad estimada de Atlautla (ρ ≈ 0.91)</h3><div class="scroll" id="viabilidad"></div><p class="nota">Criterios que pidió el profesor: factor de planta ≥ 20 %, LCOE ≤ precio evitado (2.00 MXN/kWh) y recuperación ≤ vida útil (20 años). La turbina más cercana a la escuela quedaría a unos 408 m (coordenadas aproximadas; el modelo no tiene zonas de exclusión: ni casas ni escuela). La pérdida por estela se calcula con la dirección dominante supuesta (210°); con la rosa de vientos completa sería mayor.</p></div>
+  <div class="tarjeta"><h3>Especies y fauna</h3>
+    <p>El polígono está en la zona de influencia del <b>Parque Nacional Iztaccíhuatl-Popocatépetl</b> y de la <b>Reserva de la Biosfera Los Volcanes</b>. Destaca el <b>teporingo</b> (conejo de los volcanes, en peligro de extinción). Hay registros de <b>aguililla cola roja</b> en la zona (eBird): las rapaces son el grupo más vulnerable a las turbinas, junto con los murciélagos.</p>
+    <p><b>Medidas que se proponen:</b> inventario de aves y murciélagos antes de construir; no ubicar turbinas en corredores de vuelo, barrancas ni dormideros; álabes visibles; torres sin perchas; paro programado en horas y temporadas de mayor actividad; monitoreo de mortalidad después de construir; restauración con especies nativas. La evaluación formal es la MIA ante SEMARNAT.</p>
+    <p class="nota"><b>Pendiente:</b> no hay inventario de especies del polígono exacto ni rutas migratorias. Falta un estudio de campo de al menos un año. El documento de investigación de la compañera no evalúa impacto ambiental (fuera de su alcance).</p></div>
+  <div class="tarjeta"><h3>Antes y después de construir el parque</h3>
+    <p><b>Antes:</b> en el Mapa 2D, usa el botón <b>Limpiar</b>: se ve el territorio tal como es hoy (satélite real, mapa de viento y curvas). <b>Después:</b> usa <b>Optimizar</b>: <span id="adTxt">las 6 turbinas</span> aparecen en el noroeste y el oeste, donde hay más viento. Lo mismo se puede comparar en la vista 3D.</p>
+    <table><tr><th>Elemento</th><th>Antes</th><th id="adCab">Después (6 turbinas)</th></tr>
+    <tr><td>Torres</td><td>0</td><td id="adTorres">6 (buje 100 m, rotor 50 m en el modelo genérico)</td></tr>
+    <tr><td>Energía</td><td>0 MWh/año</td><td id="adEnergia">2,401 MWh/año (3,177 a nivel del mar)</td></tr>
+    <tr><td>CO₂ evitado</td><td>0 t/año</td><td id="adCO2">1,066 t/año (1,411 a nivel del mar)</td></tr>
+    <tr><td>Caminos, cimentaciones y línea eléctrica</td><td>No existen</td><td id="adObras">Se construyen para las 6 turbinas</td></tr>
+    <tr><td>Ruido y sombra parpadeante</td><td>No hay</td><td>No modelados: se listan como impactos a estudiar</td></tr></table>
+    <p class="nota">El “después” usa la turbina genérica del simulador (727 kW). La turbina de referencia del documento de investigación es la Nordex N117/3000 (3,000 kW, rotor 116.8 m), cuya altitud máxima de instalación es 2,000 m: el polígono (~2,370 m) está por encima, compatibilidad pendiente de consulta al fabricante.</p></div>
+  <div class="tarjeta"><h3>Temporadas del año</h3>
+    <p>Cómo cambia el viento en cada temporada. Con lo que hay hoy solo se puede mostrar un primer indicio, <b>no una climatología</b>:</p>
+    <table><tr><th>Periodo</th><th>Viento medio ERA5 a 100 m</th><th>Fuente</th></tr>
+    <tr><td>Octubre 2026</td><td>2.33 m/s</td><td>ERA5, 1–31 oct 2026 (documento de investigación)</td></tr>
+    <tr><td>Noviembre 2026 (hasta el 22)</td><td>1.75 m/s</td><td>ERA5, 1–22 nov 2026 (documento de investigación)</td></tr>
+    <tr><td>Invierno, primavera, verano</td><td>— sin datos —</td><td>Falta el ERA5 de todo el año</td></tr></table>
+    <p class="nota">Verificado con el archivo ERA5 real del paquete (1,272 horas, nodo 19.0°N, -98.75°): media 2.09 m/s en los 53 días. En estos 53 días, el viento bajó de octubre (2.33) a noviembre (1.75), pero no se puede afirmar nada de las otras temporadas hasta tener el ERA5 de todo un año (o multianual). La energía anual sigue mandándola el GWA (4.02 m/s); el ERA5 solo mostraría la variación entre temporadas.</p></div>
+  <div class="dos">
+    <div class="tarjeta"><h3>Tornado: energía anual (±20 %)</h3><div class="graf alta"><canvas id="gTorE"></canvas></div><p class="nota">El precio no cambia la energía: su barra es cero.</p></div>
+    <div class="tarjeta"><h3>Tornado: flujo neto anual (±20 %)</h3><div class="graf alta"><canvas id="gTorF"></canvas></div><p class="nota">Ahorro menos operación y mantenimiento, en miles de MXN. Al variar el diámetro se conserva la distribución, aunque pudiera violar la separación.</p></div>
+  </div>
+  <div class="tarjeta"><h3>Escenarios</h3><div class="scroll" id="escenarios"></div></div>
+  <div class="tarjeta"><h3>Mi diseño vs. Diseño optimizado</h3><div class="scroll" id="comparador"></div></div>
+  <div class="tarjeta"><h3>¿Qué pasaría si...? (no cambia los datos reales)</h3><div id="queSi" class="scroll"></div></div>
+  <div class="tarjeta"><h3>Efecto de la altitud (densidad del aire)</h3><p id="altitud"></p></div>
+  <div class="tarjeta"><h3>Supuestos económicos editables — por validar</h3><div class="rejilla" id="economia"></div></div>
+</section>
+
+<section id="v-datos" class="vista">
+  <h2>Datos, fuentes, impacto y preguntas frecuentes</h2>
+  <div class="tarjetas">
+    <article><h3>Datos</h3><p>Los del paquete <code>Paquete_datos_iniciales_Atlautla.zip</code>: GWA 4.0 (malla 11×11), ERA5 (2023-01-01) y polígono GeoJSON.</p><p>Píxel de 0.0025°: ≈ 263 m (E-O) × 278 m (N-S). La malla cubre ≈ 2.89 × 3.06 km. <b>Ámbito del simulador: el polígono de ~3×3 km, no todo el municipio.</b> El municipio completo tiene 3.27 m/s de media (documento de investigación v1.0, 27 nov 2026), frente a 4.02 m/s del polígono.</p></article>
+    <article><h3>Impacto</h3><p>Cada MWh eólico evita aprox. 0.444 tCO₂e de la red (factor de emisión del Sistema Eléctrico Nacional 2024, verificado). La cifra del parque aparece en Inicio.</p></article>
+    <article><h3>Límites</h3><p>Las aves y los murciélagos se tratan en la tarjeta de Especies de Resultados; falta el estudio de campo. El relieve real (CEM 4.0 de 15 m) está incorporado en la vista 3D con el botón Relieve real. No se evaluaron uso de suelo, zona urbana, ruido, ceniza del Popocatépetl, red eléctrica, tenencia de la tierra ni permisos. El modelo no tiene zonas de exclusión: la turbina más cercana a la escuela quedaría a unos 408 m (coordenadas aproximadas).</p></article>
+  </div>
+  <details open><summary>¿Conviene construir el parque?</summary><p>Con estos datos y supuestos, no: el factor de planta es de un dígito. Lo recomendable es medir el viento en sitio durante al menos 12 meses y evaluar otros sitios.</p></details>
+  <details><summary>¿Por qué no se usa ERA5 para la energía anual?</summary><p>Porque el paquete solo trae un día y una malla regional gruesa.</p></details>
+  <details><summary>¿La optimización mejora mucho?</summary><p>Mueve las turbinas hacia el noroeste, donde hay más viento. La mejora no convierte un sitio de viento bajo en uno bueno.</p></details>
+  <details><summary>¿Pueden ir turbinas en cualquier píxel?</summary><p>En el modelo sí; en la realidad no. El área incluye zonas que pueden estar habitadas o cultivadas y falta un análisis de exclusión.</p></details>
+</section>
+</main>
+
+<footer>
+  <div class="pie">
+    <div>
+      <h3>Equipo</h3>
+      <p>Cordova Castillo Monica<br>Martínez Fuentes Xochiquetzally<br>Urbina Huerta Josué</p>
+      <p>Profesor: Javier García Lara</p>
+      <p>Universidad Politécnica de Atlautla</p>
+    </div>
+    <div>
+      <h3>Fuentes</h3>
+      <p><a href="https://globalwindatlas.info" target="_blank" rel="noopener">Global Wind Atlas</a> (DTU / Banco Mundial, CC BY 4.0)<br><a href="https://www.energy.gov/eere/wind/wind-energy-technologies-office" target="_blank" rel="noopener">Energía eólica (DOE, EE. UU.)</a> (referencia general; la curva del simulador es genérica, definida en el modelo)<br><a href="https://cds.climate.copernicus.eu" target="_blank" rel="noopener">Copernicus / ERA5</a><br>Continuo de Elevaciones Mexicano 4.0 (INEGI) · CONAGUA, estación Atlautla E-9<br>Mapa base: imagen satelital Esri, Maxar, Earthstar Geographics</p>
+    </div>
+    <div>
+      <h3>Datos y contacto</h3>
+      <p>Datos del paquete <code>Paquete_datos_iniciales_Atlautla.zip</code>. Contiene información modificada del servicio Copernicus Climate Change. Licencia del código: MIT.</p>
+      <p>Carretera Atlautla-Ozumba No. 12, Barrio San Jacinto, C.P. 56970, Atlautla, Estado de México · Tel. (597) 976 11 30 · rectoria@upatlautla.edu.mx · upa.edomex.gob.mx</p>
+    </div>
+  </div>
+</footer>
+
+<div id="pitch" hidden>
+  <div class="p-barra"><span id="pModo"></span><button id="pAnt">◀</button><span id="pPaso"></span><button id="pSig">▶</button><span id="pReloj">05:00</span><button id="pTimer">Iniciar</button><button id="pAccion" hidden>Ver demo en vivo</button><button id="pSalir">Salir</button></div>
+  <div id="pProgreso" aria-hidden="true"><i></i></div>
+  <h1 id="pTitulo"></h1><p id="pFrase"></p>
+  <figure id="pFigura" hidden><img id="pImg" alt=""><figcaption id="pImgCap"></figcaption></figure>
+  <div class="kpis gigantes" id="pCifras"></div>
+  <div class="lienzo p-mapa" id="pMapa"><canvas id="mapaPitch"></canvas></div>
+  <div class="lienzo p-mapa" id="pGrafWrap" hidden><canvas id="pGraf" width="900" height="300"></canvas></div>
+  <div id="pExtra"></div>
+  <p class="p-guion" id="pGuion"></p>
+</div>
+<section id="impresion"></section>
+
+<script src="js/datos.js"></script>
+<script src="js/modelo.js"></script>
+<script src="js/mapa2d.js"></script>
+<script src="js/vista3d.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
