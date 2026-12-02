@@ -21,6 +21,7 @@
   </nav>
   <div class="acc"><button id="btnTema" aria-label="Cambiar modo claro u oscuro">◐</button>
   <button id="btnPitch" class="ambar">Modo Presentación</button>
+  <button id="btnPitch5" class="ambar">Pitch 5 diapositivas</button>
   <button id="btnResultados" class="ambar">Presentación de resultados</button></div>
 </header>
 <div id="avisos" role="status"></div>
@@ -221,10 +222,10 @@
 </footer>
 
 <div id="pitch" hidden>
-  <div class="p-barra"><span id="pModo"></span><button id="pAnt">◀</button><span id="pPaso"></span><button id="pSig">▶</button><span id="pReloj">05:00</span><button id="pTimer">Iniciar</button><button id="pAccion" hidden>Ver demo en vivo</button><button id="pSalir">Salir</button></div>
+  <div class="p-barra"><span id="pModo"></span><button id="pAnt">◀</button><span id="pPaso"></span><button id="pSig">▶</button><span id="pReloj">05:00</span><button id="pTimer">Iniciar</button><button id="pAccion" hidden>Ver demo en vivo</button><button id="pGuionBtn">Ocultar guion</button><button id="pSalir">Salir</button></div>
   <div id="pProgreso" aria-hidden="true"><i></i></div>
   <h1 id="pTitulo"></h1><p id="pFrase"></p>
-  <figure id="pFigura" hidden><img id="pImg" alt=""><figcaption id="pImgCap"></figcaption></figure>
+  <figure id="pFigura" hidden><img id="pImg" alt=""><video id="pVideo" muted loop playsinline preload="metadata" hidden></video><figcaption id="pImgCap"></figcaption></figure>
   <div class="kpis gigantes" id="pCifras"></div>
   <div class="lienzo p-mapa" id="pMapa"><canvas id="mapaPitch"></canvas></div>
   <div class="lienzo p-mapa" id="pGrafWrap" hidden><canvas id="pGraf" width="900" height="300"></canvas></div>

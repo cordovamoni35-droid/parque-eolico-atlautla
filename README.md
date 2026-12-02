@@ -28,8 +28,8 @@ Leaflet, Chart.js y Three.js se cargan por CDN (jsDelivr, con respaldo en unpkg)
 - **Modelo:** fórmulas, curva, Weibull, P(x,y), ∇P, validación, tabla de 121 píxeles.
 - **Tiempo ERA5:** 24 horas, rosa y potencia horaria.
 - **Resultados:** KPIs, tornado, escenarios, comparador, «¿qué pasaría si?», energía por turbina, resultados por número de turbinas, viabilidad, especies, antes/después, temporadas y exportación.
-- **Modo Presentación:** pitch de 10 diapositivas como máximo, temporizador de 5 min, con guion y demostración en vivo; flechas del teclado y Esc. Cada diapositiva lleva su imagen (portada con el Izta-Popo, impacto del pueblo al atardecer, el modelo con el viento, los datos en capas, antes/después, teporingo, torre de medición), barra de progreso y entrada animada por diapositiva. La diapositiva 2 es la del impacto para la región (energía, hogares, CO₂, todo en vivo). **Presentación de resultados:** 6 diapositivas solo con los resultados, sin temporizador.
-- **Imágenes del pitch (`img/`):** son ilustraciones conceptuales generadas para la presentación (el parque aún no existe); las imágenes reales del sitio son el satélite Esri del simulador.
+- **Modo Presentación:** pitch de 10 diapositivas como máximo, temporizador de 5 min, con guion y demostración en vivo; flechas del teclado y Esc. Cada diapositiva lleva su imagen (portada con el Izta-Popo, impacto del pueblo al atardecer, el modelo con el viento, los datos en capas, antes/después, teporingo, torre de medición), barra de progreso y entrada animada por diapositiva. La diapositiva 2 es la del impacto para la región (energía, hogares, CO₂, todo en vivo). **Presentación de resultados:** 6 diapositivas solo con los resultados, sin temporizador. **Pitch 5 diapositivas:** la versión corta que se presenta (5 diapositivas, 1 min cada una: portada, por qué importa, solución, resultados y viabilidad, demo en vivo), con los mismos videos y cifras en vivo; el pitch de 10 queda guardado en «Modo Presentación».
+- **Imágenes y videos del pitch (`img/`, `video/`):** son ilustraciones conceptuales para la presentación (el parque aún no existe); las imágenes reales del sitio son el satélite Esri del simulador. Videos: `video/parque-eolico.mp4` (Wikimedia Commons, CC BY-SA 4.0, Cjp24) y `video/turbina.mp4` (Wikimedia Commons, CC0).
 
 ## Modelo matemático
 | Concepto | Implementación |
@@ -85,7 +85,7 @@ Ya es una PWA básica (manifest + service worker, red primero). Pendiente: proba
 v = 0, 2 y 26 m/s → 0 kW; media de la malla = 4.0157; la vista «Modelo» muestra un error visible si algo no coincide.
 
 ## Exportación
-CSV de resultados y de la malla, PNG de tornados y vista 3D, reporte y diapositivas del pitch (10) con *Imprimir → Guardar como PDF*.
+CSV de resultados y de la malla, PNG de tornados y vista 3D, reporte y diapositivas del pitch (10 o 5, según el pitch abierto) con *Imprimir → Guardar como PDF*.
 
 ## Cómo abrir la demo (2 minutos)
 1. (0:00) Inicio: «4.02 m/s: es viento bajo y lo decimos de entrada».
@@ -124,4 +124,4 @@ CSV de resultados y de la malla, PNG de tornados y vista 3D, reporte y diapositi
 No cambian: `datos.js`, `modelo.js`, `mapa2d.js`, `vista3d.js`, estilos ni datos. Los scripts son módulos IIFE (no ES modules).
 
 ## Fuentes y licencia
-[Global Wind Atlas](https://globalwindatlas.info) (CC BY 4.0) · [NREL](https://www.nrel.gov/wind/) · [Copernicus / ERA5](https://cds.climate.copernicus.eu) · [INEGI, Atlautla](https://www.inegi.org.mx/contenidos/app/mexicocifras/datos_geograficos/15/15015.pdf). Código bajo licencia MIT (`LICENSE`).
+[Global Wind Atlas](https://globalwindatlas.info) (CC BY 4.0) · [NREL](https://www.nrel.gov/wind/) · [Copernicus / ERA5](https://cds.climate.copernicus.eu) · [INEGI, Atlautla](https://www.inegi.org.mx/contenidos/app/mexicocifras/datos_geograficos/15/15015.pdf) · Videos del pitch: [parque eólico, Cjp24 (CC BY-SA 4.0)](https://commons.wikimedia.org/wiki/File:Wind_turbines,_E1-E6,_Pougny_(video).webm) y [turbina, MdeVicente (CC0)](https://commons.wikimedia.org/wiki/File:Aerogenerador_abla.webm) (Wikimedia Commons). Código bajo licencia MIT (`LICENSE`).

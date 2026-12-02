@@ -1,7 +1,8 @@
 /* Service worker mínimo: red primero, caché como respaldo. No guarda mosaicos del mapa base. */
-const CACHE = 'atlautla-v1.0.3';
+const CACHE = 'atlautla-v1.0.7';
 const LOCALES = ['./', 'index.html', 'css/styles.css', 'js/datos.js', 'js/modelo.js', 'js/mapa2d.js', 'js/vista3d.js', 'js/app.js', 'manifest.json', 'icon-192.png', 'icon-512.png',
   'img/portada.jpg', 'img/teporingo.jpg', 'img/torre-medicion.jpg', 'img/impacto.jpg', 'img/modelo.jpg', 'img/datos.jpg', 'img/antes-despues.jpg',
+  'video/parque-eolico.mp4', 'video/turbina.mp4',
   'data/wind_grid_11x11.csv', 'data/wind_grid_11x11.json', 'data/area.geojson', 'data/era5_2023-01-01.csv'];
 const CDN = ['leaflet@1.9.4/dist/leaflet.css', 'leaflet@1.9.4/dist/leaflet.js', 'chart.js@4.4.1/dist/chart.umd.js', 'three@0.128.0/build/three.min.js', 'three@0.128.0/examples/js/controls/OrbitControls.js']
   .map(r => 'https://cdn.jsdelivr.net/npm/' + r);
